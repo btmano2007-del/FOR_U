@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050206">
+<meta name="description" content="I love you in 28 languages. Turn a heart made of glowing words and send them flying with a tap.">
+<title>I love you · 28 languages</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff74ac' d='M16 29C-12 10 7-5 16 7 25-5 44 10 16 29Z'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme:dark; --ink:#ffedf6; --accent:#ff94ba; --edge:clamp(18px,3.4vw,52px); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#050206; color:var(--ink); font:16px/1.4 system-ui,sans-serif;
+         overflow:hidden; overscroll-behavior:none; user-select:none; -webkit-user-select:none; }
+  main { position:fixed; inset:0; isolation:isolate; }
+  #sky { display:block; position:absolute; inset:0; width:100%; height:100%; touch-action:none;
+         cursor:pointer; outline:none; -webkit-tap-highlight-color:transparent; }
+  #sky:focus-visible { outline:2px solid #ff92ba; outline-offset:-3px; }
+  header, footer { position:absolute; display:flex; align-items:center; pointer-events:none; transition:opacity .45s; }
+  header { left:max(env(safe-area-inset-left),var(--edge)); right:max(env(safe-area-inset-right),var(--edge));
+           top:calc(env(safe-area-inset-top) + clamp(16px,3.6vh,42px)); justify-content:space-between; }
+  h1 { display:flex; align-items:center; gap:.44em; margin:0; font:italic 400 clamp(23px,2.1vw,34px)/1 Georgia,"Times New Roman",serif;
+       letter-spacing:-.035em; text-shadow:0 0 24px #ff79af44; }
+  svg { fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; width:20px; height:20px; }
+  h1 svg { width:1.46em; height:1.36em; color:var(--accent); filter:drop-shadow(0 0 7px #ff508d55); }
+  nav { display:flex; gap:10px; pointer-events:auto; }
+  button { color:var(--ink); cursor:pointer; width:44px; height:44px; border-radius:50%; display:grid; place-items:center;
+           border:1px solid #ffd3ec32; background:#ffcee80b; padding:0; transition:background .2s,border-color .2s,transform .2s;
+           -webkit-tap-highlight-color:transparent; }
+  button:hover, button:focus-visible { background:#ff87b62b; border-color:#ff9ec792; }
+  button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+  button:active { transform:scale(.92); }
+  [hidden], .touch, .play-symbol, .shrink-symbol, .paused .pause-symbol, .full .expand-symbol { display:none; }
+  .paused .play-symbol, .full .shrink-symbol { display:block; }
+  footer { bottom:calc(env(safe-area-inset-bottom) + clamp(22px,5vh,54px)); width:100%; justify-content:center;
+           gap:clamp(14px,2vw,26px); font-size:14px; color:#e5cbd9; font-weight:400; letter-spacing:.01em; }
+  footer span { display:inline-flex; align-items:center; white-space:nowrap; gap:9px; }
+  footer svg { color:var(--accent); stroke-width:1.45; width:19px; height:19px; }
+  footer i { height:14px; width:1px; background:#fcb4d042; }
+  .full.quiet header:not(:focus-within), .full.quiet footer { opacity:0; }
+  .full.quiet header:not(:focus-within) nav { pointer-events:none; }
+  .full.quiet canvas { cursor:none!important; }
+  @media (hover:none), (pointer:coarse) { .mouse { display:none; } .touch { display:inline-flex; } }
+  @media (max-width:540px) {
+    nav { gap:6px; } button { width:40px; height:40px; } footer span { gap:6px; }
+    footer { bottom:calc(env(safe-area-inset-bottom) + 36px); }
+  }
+  @media (max-height:480px) { header { top:10px; } footer { bottom:10px; font-size:13px; } }
+  @media (max-width:345px) { header { left:10px; right:10px; } nav { gap:4px; } h1 { font-size:20px; } footer { gap:9px; font-size:13px; } }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="sky" tabindex="0" role="button" aria-label="Scatter the heart. Move the pointer or swipe to rotate. Use the arrow keys to turn, Enter to scatter, Space to pause, and R to replay.">
+    A beating heart made of the words “I love you” in 28 languages. Enable JavaScript to play.
+  </canvas>
+  <header>
+    <h1>
+      <svg viewBox="0 0 44 40" aria-hidden="true">
+        <path d="M20 36C18 27 6 24 5 15 4 6 14 3 19 10q3 4 2 10C24 7 34 2 38 8c6 9-9 19-17 24C12 38 3 34 4 30c1-4 9-4 15 1"/>
+        <path d="M31 19v7m-3.5-3.5h7M12 2v4m-2-2h4" stroke-width="1.3"/>
+      </svg>
+      I love you
+    </h1>
+    <nav aria-label="Animation controls">
+      <button id="pause" aria-label="Pause animation" title="Pause (Space)">
+        <svg class="pause-symbol" viewBox="0 0 24 24" aria-hidden="true" stroke-width="2.8"><path d="M8 5v14m8-14v14"/></svg>
+        <svg class="play-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8Z" fill="currentColor"/></svg>
+      </button>
+      <button id="replay" aria-label="Replay animation" title="Replay (R)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8.5 8.5 0 1 1 0 6M4 3v6h6"/></svg>
+      </button>
+      <button id="fullscreen" aria-label="Enter fullscreen" title="Fullscreen (F)" hidden>
+        <svg class="expand-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>
+        <svg class="shrink-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></svg>
+      </button>
+    </nav>
+  </header>
+  <footer aria-hidden="true">
+    <span class="mouse"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Move to rotate</span>
+    <span class="touch"><svg viewBox="0 0 24 24"><path d="M2 6h20m-4-4 4 4-4 4M6 2 2 6l4 4M10 18v-5a2 2 0 0 1 4 0v3l5 1v5H9l-3-5q2-2 4 1Z"/></svg>Swipe to rotate</span>
+    <i></i>
+    <span><svg viewBox="0 0 24 24"><path d="M10 4Q9 13 2 14q7 1 8 8 1-7 8-8-7-1-8-10ZM19 2v7m-3.5-3.5h7"/></svg><span class="mouse">Click to scatter</span><span class="touch">Tap to scatter</span></span>
+  </footer>
+  <noscript>Enable JavaScript to see the animated heart.</noscript>
+</main>
+<script>
+'use strict';
+// Browser adaptation of the supplied diamondart.dev heart and its interactive Python version.
+// No server, font download, or third-party JavaScript is required.
+const phrases = [
+  'I love you', 'Te amo', "Je t’aime", 'Ti amo', 'Ich liebe dich', 'Eu te amo', 'Amo te',
+  'Σ’ αγαπώ', 'Я тебя люблю', '愛してる', '사랑해요', '我爱你', 'أحبك', 'אני אוהב אותך',
+  'मैं तुमसे प्यार करता हूँ', 'ฉันรักคุณ', 'Ik hou van jou', 'Jag älskar dig', 'Kocham cię',
+  'Səni sevirəm', 'Nakupenda', 'Rakastan sinua', 'Te iubesc', 'Szeretlek', 'Ég elska þig',
+  'Is breá liom thú', 'Я тебе кохаю', 'Anh yêu em'
+];
+const canvas = document.querySelector('#sky');
+const ctx = canvas.getContext('2d', {alpha:false});
+const {sin,cos,abs,sqrt,min,max,PI,exp,pow,hypot} = Math;
+const TAU=2*PI, DURATION=15, IDLE=2.5, RETURN=.65, OUT=.58, BACK=1.22, DIST=4.5;
+const clamp=(x,lo=0,hi=1)=>min(hi,max(lo,x));
+const mix=(a,b,u)=>a+(b-a)*u;
+const wrap=x=>Math.atan2(sin(x),cos(x));
+function smooth(x){ x=clamp(x); return x*x*(3-2*x); }
+let seed=147;
+function random(){ seed=(Math.imul(1664525,seed)+1013904223)>>>0; return seed/4294967296; }
+function surface(w,h){
+  const c=document.createElement('canvas');
+  c.width=Math.ceil(w); c.height=Math.ceil(h);
+  return c;
+}
+
+// Sample the classic heart curve at even distances, then soften its two cusps.
+function makeOutline(){
+  const raw=[], n=640, path=[];
+  let length=0;
+  for(let i=0;i<=2400;i++){
+    const a=TAU*i/2400, x=sin(a)**3, y=(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))/16;
+    if(i) length+=hypot(x-raw[i-1].x,y-raw[i-1].y);
+    raw.push({x,y,length});
+  }
+  for(let i=0,k=1;i<n;i++){
+    const d=i*length/n;
+    while(raw[k].length<d) k++;
+    const a=raw[k-1],b=raw[k],u=(d-a.length)/(b.length-a.length);
+    path.push({x:mix(a.x,b.x,u),y:mix(a.y,b.y,u)});
+  }
+  const line=path.map((_,i)=>{
+    let x=0,y=0,sum=0;
+    for(let j=-24;j<=24;j++){
+      const p=path[(i+j+n)%n], w=exp(-.5*(j/8.6)**2);
+      x+=w*p.x; y+=w*p.y; sum+=w;
+    }
+    return {x:x/sum,y:y/sum};
+  });
+  const radius=max(...line.map(p=>p.x)), ys=line.map(p=>p.y), mid=(max(...ys)+min(...ys))/2;
+  return line.map(p=>({x:p.x/radius,y:(p.y-mid)/radius,z:0}));
+}
+const outline=makeOutline();
+const topY=max(...outline.map(p=>p.y));
+function relief(x,y){
+  let dist2=4;
+  for(let i=0;i<outline.length;i+=3){
+    const p=outline[i];
+    dist2=min(dist2,(p.x-x)**2+(p.y-y)**2);
+  }
+  return .245*sqrt(min(1,sqrt(dist2)/.55));
+}
+
+// Cache each phrase at high resolution. Canvas handles joined Arabic, Hebrew and Indic text.
+const glyphs=phrases.map((phrase,k)=>{
+  const size=62, font='500 '+size+'px "Segoe UI", Arial, sans-serif';
+  ctx.font=font;
+  const width=ctx.measureText(phrase).width;
+  const img=surface(width+20,size*1.85), pen=img.getContext('2d');
+  pen.font=font; pen.textAlign='center'; pen.textBaseline='middle';
+  pen.direction=k===12||k===13?'rtl':'ltr';
+  pen.fillStyle=['#ff9fc7','#ffa1dc','#ffcee1','#ff89c4','#ffb9d5'][k%5];
+  pen.fillText(phrase,img.width/2,img.height/2);
+  return {img,advance:width/size,w:img.width/size,h:img.height/size};
+});
+const words=[],stars=[],dust=[];
+function flight(){
+  return {angle:random()*TAU,r:sqrt(.03+.97*random()),depth:random()*2.3-1.15,delay:random()*.18};
+}
+function point(x,y,z){
+  return {x,y,z,phase:random()*TAU,speed:2+Math.floor(3*random()),delay:random()*.47,
+          drift:.22+.73*random(),fly:flight()};
+}
+function word(x,y,z,nx,ny,nz,g,size,light){
+  const norm=hypot(nx,ny,nz);
+  words.push({...point(x,y,z),nx:nx/norm,ny:ny/norm,nz:nz/norm,g,size,light});
+}
+function layout(){
+  seed=3184;
+  words.length=0; stars.length=0; dust.length=0;
+  // Fill the face with every language before reusing a phrase where possible.
+  const unused=new Set(glyphs);
+  const size=clamp(10.6/unit,.058,.076), gap=size*.32, line=size*1.025;
+  for(let y=topY-line*.69;y>-topY+line*.39;y-=line){
+    const xs=[];
+    for(let i=0;i<outline.length;i++){
+      const p=outline[i],q=outline[(i+1)%outline.length];
+      if((p.y>y)!==(q.y>y)) xs.push(mix(p.x,q.x,(y-p.y)/(q.y-p.y)));
+    }
+    xs.sort((a,b)=>a-b);
+    for(let j=0;j+1<xs.length;j+=2){
+      const lo=xs[j]+.015,hi=xs[j+1]-.015, row=[];
+      let total=0;
+      while(true){
+        const choices=glyphs.filter(g=>g!==row[row.length-1] && total+size*g.advance+row.length*gap<=hi-lo);
+        if(!choices.length) break;
+        const fresh=choices.filter(g=>unused.has(g));
+        const pool=fresh.length ? fresh : choices;
+        const g=pool[Math.floor(random()*pool.length)];
+        unused.delete(g); row.push(g); total+=size*g.advance;
+      }
+      const spare=(hi-lo-total)/(row.length+1);
+      let x=lo+spare;
+      for(const g of row){
+        const w=g.advance*size;
+        x+=w/2;
+        const z=relief(x,y), dx=(relief(x-.022,y)-relief(x+.022,y))/.044;
+        const dy=(relief(x,y-.022)-relief(x,y+.022))/.044;
+        for(const side of [-1,1]) word(x*side,y,side*z,side*dx,dy,side,g,size,.82+random()*.18);
+        x+=w/2+spare;
+      }
+    }
+  }
+  for(let i=0;i<outline.length;i+=9){
+    const p=outline[i], q=outline[(i+1)%outline.length];
+    word(p.x,p.y,0,p.y-q.y,q.x-p.x,0,glyphs[Math.floor(random()*glyphs.length)],size*.67,.48);
+  }
+  for(let i=0;i<270;i++){
+    const p=outline[Math.floor(random()*outline.length)], s=.85+random()*.5;
+    const w=words[Math.floor(random()*words.length)];
+    stars.push(i<150?point(w.x,w.y,w.z*1.2):point(p.x*s,p.y*s,random()*1.4-.7));
+  }
+  for(let i=0;i<clamp(W*H/3100,110,570);i++){
+    dust.push({x:random(),y:random(),r:.24+random()**3*1.12,phase:random()*TAU,v:random()});
+  }
+}
+
+// A four-point star with a bright core and a soft rose halo.
+const flare=surface(128,128);
+{
+  const p=flare.getContext('2d');
+  p.translate(64,64);
+  const glow=p.createRadialGradient(0,0,0,0,0,64);
+  glow.addColorStop(0,'#fff'); glow.addColorStop(.075,'#fff6fb');
+  glow.addColorStop(.17,'#ffb1d8ad'); glow.addColorStop(.36,'#ff669841');
+  glow.addColorStop(1,'#e44a9400');
+  p.fillStyle=glow; p.fillRect(-64,-64,128,128);
+  p.fillStyle='#fff9fb';
+  for(let i=0;i<4;i++){
+    p.beginPath(); p.moveTo(-7,0); p.quadraticCurveTo(-2,-5,0,-62);
+    p.quadraticCurveTo(2,-5,7,0); p.fill(); p.rotate(PI/2);
+  }
+}
+function star(x,y,size,alpha){
+  if(alpha<=.006 || size<.5) return;
+  ctx.globalAlpha=clamp(alpha);
+  ctx.drawImage(flare,x-size/2,y-size/2,size,size);
+}
+
+let W,H,unit,dpr,background,bloom,halo;
+function resize(){
+  const rect=canvas.getBoundingClientRect();
+  W=max(1,rect.width); H=max(1,rect.height);
+  dpr=min(devicePixelRatio||1,2.75,sqrt(4800000/(W*H)));
+  canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.imageSmoothingQuality='high';
+  unit=min(W*.423,H*.398);
+  background=ctx.createRadialGradient(W*.5,H*.49,0,W*.5,H*.5,unit*1.85);
+  background.addColorStop(0,'#200815'); background.addColorStop(.46,'#120610');
+  background.addColorStop(.74,'#09040b'); background.addColorStop(1,'#050206');
+  bloom=surface(W/6,H/6); halo=surface(W/22,H/22);
+  layout();
+}
+function night(t){
+  ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
+  ctx.fillStyle=background; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#ffb9d2';
+  for(const d of dust){
+    const x=d.x*W+9*sin(d.phase+t*.31), y=((d.y+1-(t*(2+6*d.v)/H)%1)%1)*H;
+    const brightness=.12+.62*(.5+.5*cos(d.phase+t*(.4+d.v)))**2;
+    if(d.r>1.23) star(x,y,d.r*11,brightness*.84);
+    else {
+      ctx.globalAlpha=brightness;
+      ctx.beginPath(); ctx.arc(x,y,d.r,0,TAU); ctx.fill();
+    }
+  }
+}
+function bloomPass(){
+  // Downsample the whole scene instead of blurring hundreds of individual words.
+  const small=bloom.getContext('2d'), wide=halo.getContext('2d');
+  small.drawImage(canvas,0,0,bloom.width,bloom.height);
+  wide.drawImage(bloom,0,0,halo.width,halo.height);
+  ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=.34; ctx.drawImage(bloom,0,0,W,H);
+  ctx.globalAlpha=.26; ctx.drawImage(halo,0,0,W,H);
+  ctx.globalAlpha=1;
+}
+
+function render(t,pose,burst){
+  night(t);
+  const a=TAU*(t%DURATION)/DURATION;
+  const [yaw,pitch,ox,oy]=pose;
+  const cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);
+  const pulse=(.5+.5*cos(12*a-1))**10+.57*(.5+.5*cos(12*a-2.54))**16;
+  const cx=W*(.5+ox),mid=H*(.496+oy+.007*sin(2*a)),scale=unit*(1+.033*pulse);
+  const rim=smooth((t-.4)/1.03)*(1-burst)**3;
+  const lightX=.53*sin(2*a-1.1);
+  const lit=[];
+  function project(p,arrived=1){
+    let x=p.x,y=p.y,z=p.z;
+    if(arrived<1){
+      const loose=1-arrived, turn=p.phase+a*3+loose*1.2, d=p.drift*loose;
+      x+=cos(turn)*d; y+=1.57*sin(turn)*d; z+=.7*cos(turn+p.phase)*d;
+    }
+    const back=z*cy-x*sy;
+    let depth=back*cp+y*sp, zoom=DIST/(DIST-depth);
+    let px=cx+(x*cy+z*sy)*zoom*scale, py=mid-(y*cp-back*sp)*zoom*scale;
+    if(burst && p.fly){
+      const f=p.fly, u=smooth((burst-f.delay)/.82);
+      const theta=f.angle+.88*u+.47*sin(a*3+f.angle+f.depth);
+      const dx=W*(.5+.427*f.r*cos(theta))-px, dy=H*(.5+.408*f.r*sin(theta))-py;
+      const curl=.48*u*(1-u)*min(W,H);
+      px+=u*dx-curl*dy/H; py+=u*dy+curl*dx/W;
+      depth=mix(depth,f.depth,u); zoom=DIST/(DIST-depth);
+    }
+    p.px=px; p.py=py; p.depth=depth; p.zoom=zoom;
+  }
+  ctx.globalCompositeOperation='lighter';
+  for(const p of words){
+    const arrived=smooth((t-p.delay)/1.35);
+    project(p,arrived);
+    const nz=p.nz*cy-p.nx*sy, facing=nz*cp+p.ny*sp;
+    const diffuse=max(0,(p.nx*cy+p.nz*sy)*lightX+(p.ny*cp-nz*sp)*.49+facing*.78);
+    const front=clamp((p.depth+1)/2);
+    const shine=(.5+.5*cos(a*p.speed+p.phase))**8;
+    const face=(.054+.946*smooth((facing+.29)/.49))*(.76+.24*front)*(.74+.34*diffuse);
+    const flying=.28+.58*front+.13*shine;
+    p.alpha=clamp(mix(face,flying,burst)*p.light*(.69+.31*arrived)*(.97+.2*shine+.075*pulse));
+    if(p.alpha<.019) continue;
+    p.font=scale*p.size*p.zoom*(.64+.31*arrived)*(1-.21*burst);
+    p.squeeze=mix(.36+.64*abs(facing),1,burst);
+    lit.push(p);
+  }
+  lit.sort((a,b)=>a.depth-b.depth);
+  for(const p of lit){
+    const w=p.g.w*p.font*p.squeeze,h=p.g.h*p.font;
+    ctx.globalAlpha=p.alpha;
+    ctx.drawImage(p.g.img,p.px-w*.5,p.py-h*.5,w,h);
+  }
+  if(rim>.002){
+    for(let i=0;i<outline.length;i++){
+      const p=outline[i], angle=TAU*i/outline.length;
+      project(p);
+      const sparkle=(.5+.5*cos(6*angle-8*a))**3;
+      const glint=.38+.62*sin(71*angle+5*a)**2;
+      star(p.px,p.py,max(4,unit*(i%7 ? .022 : .043)),rim*glint*(.48+.52*sparkle)*(.8+.19*p.depth));
+    }
+    const phase=(t/3.75)%1, travel=.5*(phase-.09*sin(TAU*phase));
+    const strength=pow(sin(PI*phase),.65)*rim;
+    for(const side of [-1,1]){
+      for(let j=46;j>=0;j--){
+        const step=travel-j*.00175;
+        if(step<0) continue;
+        const p=outline[Math.round((.5+side*step)*outline.length)%outline.length];
+        const intensity=strength*(1-j/47)**2*(.8+.19*p.depth);
+        star(p.px,p.py,(j===0 ? .21 : .039)*unit*p.zoom,j===0 ? 2.4*intensity : intensity);
+      }
+    }
+  }
+  for(const p of stars){
+    project(p);
+    const glow=(.5+.5*cos(a*(p.speed+2)+p.phase))**11;
+    star(p.px,p.py,unit*(.015+.114*glow)*p.zoom,glow*(.65+.29*p.depth));
+  }
+  bloomPass();
+}
+
+// Clock time for interaction stays independent of the animation's play / pause time.
+const pauseButton=document.querySelector('#pause'), replayButton=document.querySelector('#replay');
+const fullButton=document.querySelector('#fullscreen'), root=document.documentElement;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const now=()=>performance.now()/1000;
+function automatic(t){
+  const a=TAU*(t%DURATION)/DURATION;
+  return [a-.38*sin(2*a),.085*sin(2*a+.27),0,0];
+}
+let paused=reduced, time=reduced ? 7.5 : 0, previous=now(), pose=automatic(time);
+let target=null, offset=null, lastMove=-Infinity, base=0, hand=null, lastPointer=null;
+let burstTime=-Infinity, from=0, wakeTime=now(), dirty=true;
+function amount(s){
+  const age=s-burstTime;
+  return age<OUT ? mix(from,1,smooth(age/OUT)) : 1-smooth((age-OUT)/BACK);
+}
+function scatter(){
+  const s=now();
+  from=amount(s); burstTime=s;
+  dirty=true;
+}
+function wake(){
+  wakeTime=now(); root.classList.remove('quiet');
+}
+function aim(x,y){
+  const u=clamp(2*x/W-1,-1,1), v=clamp(2*y/H-1,-1,1);
+  if(!target) base=TAU*Math.round((pose[0]-PI*u)/TAU);
+  target=[base+PI*u,1.05*v,.035*u,.065*v];
+  lastMove=now(); offset=null;
+}
+function returnToAuto(){
+  if(target) lastMove=now()-IDLE;
+  lastPointer=null;
+}
+function turn(s,dt){
+  const auto=automatic(time), idle=s-lastMove;
+  if(target && idle<IDLE){
+    const step=1-exp(-dt/.085);
+    pose=pose.map((v,i)=>mix(v,target[i],step));
+    return;
+  }
+  if(target){
+    offset=pose.map((v,i)=>wrap(v-auto[i]));
+    target=null;
+  }
+  if(!offset){ pose=auto; return; }
+  const left=1-smooth((idle-IDLE)/RETURN);
+  pose=auto.map((v,i)=>v+offset[i]*left);
+  if(!left) offset=null;
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary || e.button!==0) return;
+  wake();
+  hand={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!e.isPrimary) return;
+  const x=e.clientX,y=e.clientY;
+  if(lastPointer && lastPointer[0]===x && lastPointer[1]===y) return;
+  lastPointer=[x,y];
+  wake();
+  if(hand && hand.id===e.pointerId && hypot(x-hand.x,y-hand.y)>8) hand.moved=true;
+  if(e.pointerType==='touch' && !hand?.moved) return;
+  aim(x,y);
+});
+canvas.addEventListener('pointerup',e=>{
+  if(!hand || e.pointerId!==hand.id) return;
+  if(!hand.moved && hypot(e.clientX-hand.x,e.clientY-hand.y)<=8) scatter();
+  hand=null;
+});
+function release(){ hand=null; lastPointer=null; }
+canvas.addEventListener('pointercancel',release);
+canvas.addEventListener('lostpointercapture',release);
+canvas.addEventListener('pointerleave',()=>{lastPointer=null;});
+canvas.addEventListener('contextmenu',e=>{ e.preventDefault(); returnToAuto(); });
+canvas.addEventListener('click',e=>{ if(e.detail===0) scatter(); });
+function pause(value){
+  paused=value;
+  root.classList.toggle('paused',paused);
+  pauseButton.title=(paused?'Play':'Pause')+' (Space)';
+  pauseButton.setAttribute('aria-label',paused?'Play animation':'Pause animation');
+  dirty=true;
+}
+function replay(){
+  time=0; previous=now(); pose=automatic(0); target=offset=null;
+  burstTime=lastMove=-Infinity; from=0; release(); pause(false); wake();
+}
+pauseButton.onclick=()=>pause(!paused);
+replayButton.onclick=replay;
+fullButton.hidden=!document.fullscreenEnabled;
+function fullLabel(){
+  const full=!!document.fullscreenElement;
+  root.classList.toggle('full',full); wake();
+  fullButton.title=full?'Exit fullscreen (Esc)':'Fullscreen (F)';
+  fullButton.setAttribute('aria-label',full?'Exit fullscreen':'Enter fullscreen');
+}
+async function toggleFull(){
+  if(!document.fullscreenEnabled) return;
+  try{
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await root.requestFullscreen();
+    canvas.focus({preventScroll:true});
+  }catch{ fullLabel(); }
+}
+fullButton.onclick=toggleFull;
+document.addEventListener('fullscreenchange',fullLabel);
+document.addEventListener('keydown',e=>{
+  if(e.altKey || e.ctrlKey || e.metaKey) return;
+  wake();
+  if(e.target.tagName==='BUTTON' && (e.code==='Space' || e.key==='Enter')) return;
+  if(e.code==='Space'){ e.preventDefault(); if(!e.repeat) pause(!paused); }
+  if(e.key==='Enter' && !e.repeat) scatter();
+  if(e.key.toLowerCase()==='r' && !e.repeat) replay();
+  if(e.key.toLowerCase()==='f' && !e.repeat) toggleFull();
+  if(e.key==='Escape') returnToAuto();
+  if(e.key.startsWith('Arrow')){
+    e.preventDefault();
+    target=[...(target||pose)];
+    target[0]+=.32*((e.key==='ArrowRight')-(e.key==='ArrowLeft'));
+    target[1]=clamp(target[1]+.22*((e.key==='ArrowDown')-(e.key==='ArrowUp')),-1.1,1.1);
+    offset=null; lastMove=now(); base=TAU*Math.round(target[0]/TAU);
+  }
+});
+let resizePending=true;
+window.addEventListener('resize',()=>{ resizePending=true; });
+document.addEventListener('visibilitychange',()=>{previous=now();release();});
+function frame(){
+  const s=now(),dt=clamp(s-previous,0,.1);
+  previous=s;
+  if(resizePending){resize();resizePending=false;dirty=true;}
+  if(!paused) time+=dt;
+  if(dirty || !paused || target || offset || s-burstTime<=OUT+BACK){
+    turn(s,dt);
+    render(time,pose,amount(s));
+    dirty=s-burstTime<=OUT+BACK;
+  }
+  if(document.fullscreenElement && s-wakeTime>2.5) root.classList.add('quiet');
+  requestAnimationFrame(frame);
+}
+pause(paused);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
